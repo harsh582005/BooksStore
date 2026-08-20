@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Pageturner Books — Gallery (Unoptimized)</title>
+  <title>Pageturner Books — Gallery (Optimized)</title>
+  <meta name="description" content="Optimized gallery with lazy-loading images and lazy-loaded video">
+  <link rel="preload" as="image" href="https://picsum.photos/seed/book1/800/1200">
   <style>
+    /* critical CSS inlined */
     body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:24px;background:#faf7f2;color:#222}
     h1{margin-bottom:18px}
     .gallery{display:flex;flex-wrap:wrap;gap:16px}
@@ -14,48 +17,91 @@
   </style>
 </head>
 <body>
-  <h1>Book Collection — (Unoptimized)</h1>
-  <p>Images are large, not lazy-loaded, and may load slowly.</p>
+  <h1>Book Collection — (Optimized)</h1>
+  <p>Images are served in smaller sizes, use `loading="lazy"`, have intrinsic dimensions to avoid CLS, and the video is lazy-loaded.</p>
 
   <section class="gallery">
+
     <article class="card">
-      <img src="https://picsum.photos/seed/book1/1600/2400" alt="Book 1">
+      <picture>
+        <source type="image/webp" srcset="https://picsum.photos/seed/book1/800/1200.webp 1x, https://picsum.photos/seed/book1/1600/2400.webp 2x">
+        <img src="https://picsum.photos/seed/book1/800/1200" alt="Book 1" width="800" height="1200" loading="lazy" decoding="async">
+      </picture>
       <h3>Book 1</h3>
     </article>
 
     <article class="card">
-      <img src="https://picsum.photos/seed/book2/1600/2400" alt="Book 2">
+      <picture>
+        <source type="image/webp" srcset="https://picsum.photos/seed/book2/800/1200.webp 1x, https://picsum.photos/seed/book2/1600/2400.webp 2x">
+        <img src="https://picsum.photos/seed/book2/800/1200" alt="Book 2" width="800" height="1200" loading="lazy" decoding="async">
+      </picture>
       <h3>Book 2</h3>
     </article>
 
     <article class="card">
-      <img src="https://picsum.photos/seed/book3/1600/2400" alt="Book 3">
+      <picture>
+        <source type="image/webp" srcset="https://picsum.photos/seed/book3/800/1200.webp 1x, https://picsum.photos/seed/book3/1600/2400.webp 2x">
+        <img src="https://picsum.photos/seed/book3/800/1200" alt="Book 3" width="800" height="1200" loading="lazy" decoding="async">
+      </picture>
       <h3>Book 3</h3>
     </article>
 
     <article class="card">
-      <img src="https://picsum.photos/seed/book4/1600/2400" alt="Book 4">
+      <picture>
+        <source type="image/webp" srcset="https://picsum.photos/seed/book4/800/1200.webp 1x, https://picsum.photos/seed/book4/1600/2400.webp 2x">
+        <img src="https://picsum.photos/seed/book4/800/1200" alt="Book 4" width="800" height="1200" loading="lazy" decoding="async">
+      </picture>
       <h3>Book 4</h3>
     </article>
 
     <article class="card">
-      <img src="https://picsum.photos/seed/book5/1600/2400" alt="Book 5">
+      <picture>
+        <source type="image/webp" srcset="https://picsum.photos/seed/book5/800/1200.webp 1x, https://picsum.photos/seed/book5/1600/2400.webp 2x">
+        <img src="https://picsum.photos/seed/book5/800/1200" alt="Book 5" width="800" height="1200" loading="lazy" decoding="async">
+      </picture>
       <h3>Book 5</h3>
     </article>
 
     <article class="card">
-      <img src="https://picsum.photos/seed/book6/1600/2400" alt="Book 6">
+      <picture>
+        <source type="image/webp" srcset="https://picsum.photos/seed/book6/800/1200.webp 1x, https://picsum.photos/seed/book6/1600/2400.webp 2x">
+        <img src="https://picsum.photos/seed/book6/800/1200" alt="Book 6" width="800" height="1200" loading="lazy" decoding="async">
+      </picture>
       <h3>Book 6</h3>
     </article>
+
   </section>
 
   <section class="video-wrap">
     <h2>About this collection</h2>
-    <video controls width="900">
-      <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
-      Your browser does not support the video tag.
+    <video id="collectionVideo" controls width="900" poster="https://picsum.photos/seed/video/900/500" data-src="https://www.w3schools.com/html/mov_bbb.mp4" preload="none">
+      <p>Your browser does not support the video tag.</p>
     </video>
   </section>
+
+<script>
+// Lazy-load video when it enters the viewport
+(function(){
+  var vid = document.getElementById('collectionVideo');
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries, observer){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          if(vid.dataset.src){
+            vid.src = vid.dataset.src;
+            vid.removeAttribute('data-src');
+          }
+          observer.disconnect();
+        }
+      });
+    },{rootMargin:'200px'});
+    obs.observe(vid);
+  } else {
+    // Fallback: load immediately
+    if(vid.dataset.src){ vid.src = vid.dataset.src; vid.removeAttribute('data-src'); }
+  }
+})();
+</script>
 
 </body>
 </html>
